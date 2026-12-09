@@ -153,7 +153,7 @@ body{display:flex;flex-direction:column;align-items:center;padding-top:env(safe-
 .shuffleBtn.on{background:#6c7c36!important;color:#fffaf3!important;border:3px solid #fbf3e4!important;box-shadow:0 0 0 2px #6c7c36,0 3px 8px rgba(0,0,0,.25)!important}
 #intro{padding:0;min-height:0;width:var(--introW);margin:0 auto;text-align:center}
 #introFrame{position:relative;width:100%;aspect-ratio:1024/1536;background:#f6eee2 url(assets/617b98a5d3205eeaac84d2b9b56d2fdd.jpg) center/100% 100% no-repeat;overflow:hidden}
-#introGo{position:absolute;left:21.5%;top:74.9%;width:56.1%;height:8%;margin:0;max-width:none;justify-content:center;font-size:clamp(16px,4.8vw,22px);padding:0 16px;box-sizing:border-box}
+#introGo{position:absolute;left:21.5%;top:74.9%;width:56.1%;height:8%;margin:0;max-width:none;justify-content:center;font-size:clamp(12px,3.5vw,17px);white-space:nowrap;padding:0 16px;box-sizing:border-box}
 #introSound{position:absolute;left:25%;top:85%;width:9%;height:6%;margin:0;padding:0;background:transparent;border:0;border-radius:50%;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
 #introVol{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;width:calc(min(100vw,460px) - 24px);display:none;align-items:center;gap:10px;padding:6px 14px;box-sizing:border-box;background:#fffaf3;border:2px solid #b89a6a;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:4}
 #introVol.open{display:flex}
@@ -1300,6 +1300,7 @@ letterBoxEl.addEventListener('scroll', easyCheck);
 easyBtnEl.onclick = () => {
   if (!easyUnlocked) return;
   easyTextEl.textContent = (pg === 1 ? pergText() : fullText) || '';
+  easyTextEl.scrollTop = 0;   // textul începe de la început
   easyModalEl.style.display = 'flex';
 };
 document.getElementById('easyClose').onclick = () => { easyModalEl.style.display = 'none'; };
