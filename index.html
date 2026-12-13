@@ -513,6 +513,7 @@ body{min-height:100%;background:transparent}
   
   <button id="easyBtn" class="btn easyBtn" disabled><span id="easyLock"></span><span id="easyLbl">Ușor de citit</span></button>
   <div class="rModal" id="easyModal" style="display:flex;visibility:hidden;opacity:0;pointer-events:none"><div class="rBox"><div class="rText" id="easyText"></div><button class="btn" id="easyClose">Închide</button></div></div>
+  <div class="rModal" id="oldModal" style="display:flex;visibility:hidden;opacity:0;pointer-events:none"><div class="rBox"><div class="rText" id="oldText"></div><button class="btn" id="oldClose">Închide</button></div></div>
   <button class="arrow left" id="prevPg" aria-label="Pagina anterioară">&#8249;</button>
   <button class="arrow right" id="nextPg" aria-label="Pagina următoare">&#8250;</button>
   <div class="pgInd" id="pgInd"></div>
@@ -920,9 +921,11 @@ function startLevel5Music() {
   l5ResumeIdx = musicStarted ? trackIdx : null;
   l5ResumeTime = musicStarted ? audio.currentTime : 0;
   const jk = TRACKS.findIndex(tr => tr.name === 'Junkie');
-  l5Queue = jk >= 0 ? [thk, jk] : [thk];
+  const qz = TRACKS.findIndex(tr => tr.name === 'Quizás, Quizás, Quizás');
+  const first = qz >= 0 ? qz : lov;
+  l5Queue = [...(qz >= 0 ? [lov] : []), thk, jk >= 0 ? jk : null].filter(x => x !== null);
   musicStarted = true;
-  loadTrack(lov);
+  loadTrack(first);
   audio.play().catch(() => {});
 }
 function nextTrack() {
@@ -1332,10 +1335,19 @@ function easyCheck() {
 letterBoxEl.addEventListener('scroll', easyCheck);
 easyBtnEl.onclick = () => {
   if (!(pg === 1 ? perm2 : easyUnlocked)) return;
+  if (pg === 1) {
+    const _o = document.getElementById('oldText');
+    if (_o.textContent !== (PERG_OLD || '')) _o.textContent = PERG_OLD || '';
+    const _om = document.getElementById('oldModal');
+    _om.style.visibility = 'visible'; _om.style.opacity = '1'; _om.style.pointerEvents = 'auto';
+    return;
+  }
   const _txt = (pg === 1 ? PERG_OLD : fullText) || '';
   if (easyTextEl.textContent !== _txt) easyTextEl.textContent = _txt;   // poziția de citire se păstrează la redeschidere
   easyModalEl.style.visibility = 'visible'; easyModalEl.style.opacity = '1'; easyModalEl.style.pointerEvents = 'auto';
 };
+document.getElementById('oldClose').onclick = () => { const _om = document.getElementById('oldModal'); _om.style.visibility = 'hidden'; _om.style.opacity = '0'; _om.style.pointerEvents = 'none'; };
+document.getElementById('oldModal').addEventListener('click', e => { if (e.target.id === 'oldModal') { const _om = document.getElementById('oldModal'); _om.style.visibility = 'hidden'; _om.style.opacity = '0'; _om.style.pointerEvents = 'none'; } });
 document.getElementById('easyClose').onclick = () => { easyModalEl.style.visibility = 'hidden'; easyModalEl.style.opacity = '0'; easyModalEl.style.pointerEvents = 'none'; };
 easyModalEl.onclick = (e) => { if (e.target.id === 'easyModal') easyModalEl.style.visibility = 'hidden'; easyModalEl.style.opacity = '0'; easyModalEl.style.pointerEvents = 'none'; };
    // textul pergamentului (se completează ulterior)
@@ -1900,7 +1912,7 @@ function showMusicPage() {
 }
 
 function resetCurrentLevel(n) {
-  if (n === 5 && typeof easyTextEl !== 'undefined') easyTextEl.scrollTop = 0;   // textul pornește de la început la resetarea nivelului
+  if (n === 5) { easyTextEl.scrollTop = 0; document.getElementById('oldText').scrollTop = 0; }   // textul pornește de la început la resetarea nivelului
   if (n === 1) { fullReset(); return; }
   if (n === 1.5) { pzReset(); return; }
   if (n === 2) {
@@ -2152,7 +2164,7 @@ document.addEventListener('click', () => {
 });
   document.getElementById('introGo').onclick = () => {
     unlocked = Math.max(unlocked, 0); startMusic(); showMusicPage();
-    easyTextEl.scrollTop = 0;   // la începerea jocului, textul pornește de la început
+    easyTextEl.scrollTop = 0; document.getElementById('oldText').scrollTop = 0;   // la începerea jocului, ambele texte pornesc de la început
     ['Junkie', 'Lovers Are Strangers', 'Turn the Page', "Love's A Stranger", 'Postumul stâng'].forEach(prefetchNamed);
   };
   loadPreviewContent();
