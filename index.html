@@ -2237,16 +2237,9 @@ async function unlockReadme() {
 }
 </script>
 <script>
-// sărituri de 15 secunde, doar pe ecranul de blocare
 function skipBy(s) {
   if (!audio.duration || !isFinite(audio.duration)) return;
   audio.currentTime = Math.min(Math.max(0, audio.currentTime + s), audio.duration);
-}
-if ('mediaSession' in navigator) {
-  try {
-    navigator.mediaSession.setActionHandler('seekbackward', () => skipBy(-15));
-    navigator.mediaSession.setActionHandler('seekforward', () => skipBy(15));
-  } catch (e) {}
 }
 </script>
 </body>
