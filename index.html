@@ -375,6 +375,10 @@ body{min-height:100%;background:transparent}
 #n4.pergPage .letterText{font-size:clamp(17px,4.6vw,22px) !important;text-shadow:0 0 6px rgba(255,250,240,.95),0 0 2px rgba(255,250,240,.85) !important}
 /* Playlist: butonul Hide ascunde titlul, secundele, bara, comenzile și lista, ca să se vadă fundalul */
 #music.hideUi #mTitle,#music.hideUi #mTimes,#music.hideUi #mSeek,#music.hideUi #mCtrl,#music.hideUi #mList{visibility:hidden}
+/* Intro: temă de Crăciun, cu ninsoare și butonul în roșu și verde */
+#snowAll{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+#snowAll .snow{position:absolute;top:-8%;color:#ffffff;opacity:.95;text-shadow:0 0 2px rgba(90,70,50,.75),0 0 4px rgba(90,70,50,.35);animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite;user-select:none}
+@keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift,0px),118vh,0)}}
 </style>
 </head>
 <body>
@@ -2279,6 +2283,27 @@ document.getElementById('hideUi').onclick = () => {
   const on = document.getElementById('music').classList.toggle('hideUi');
   document.getElementById('hideUi').textContent = on ? 'Show' : 'Hide';
 };
+
+// ninsoare de Crăciun, peste toate tab-urile
+(function () {
+  const layer = document.createElement('div');
+  layer.id = 'snowAll';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  const flakes = ['❄', '❅', '❆', '✻'];
+  for (let i = 0; i < 38; i++) {
+    const f = document.createElement('span');
+    f.className = 'snow';
+    f.textContent = flakes[i % flakes.length];
+    const size = 9 + Math.random() * 13;
+    f.style.fontSize = size + 'px';
+    f.style.left = (Math.random() * 100) + '%';
+    f.style.setProperty('--drift', ((Math.random() - 0.5) * 60) + 'px');
+    f.style.animationDuration = (9 + Math.random() * 9) + 's';
+    f.style.animationDelay = (-Math.random() * 18) + 's';
+    layer.appendChild(f);
+  }
+})();
 </script>
 </body>
 </html>
