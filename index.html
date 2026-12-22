@@ -379,6 +379,16 @@ body{min-height:100%;background:transparent}
 #snowAll{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
 #snowAll .snow{position:absolute;top:-8%;color:#ffffff;opacity:.95;text-shadow:0 0 2px rgba(90,70,50,.75),0 0 4px rgba(90,70,50,.35);animation-name:snowfall;animation-timing-function:linear;animation-iteration-count:infinite;user-select:none}
 @keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift,0px),118vh,0)}}
+/* Nivel 1.3: Mimi’s Adventure, în același cadru ca 1.1 și 1.2 */
+#mimi{padding:0;min-height:0;position:relative;width:var(--letterW);margin:0 auto;aspect-ratio:1024/1700;background:#f6eee2 url(assets/21d0ce814edc40940fd3e70da8795c0d.jpg) center/100% 100% no-repeat;overflow:hidden;text-align:center;color:#4a3320;font-family:Georgia,'Times New Roman',serif}
+#mimi .mStage{position:absolute;left:3.85%;top:34.36%;width:93.4%;height:48.4%;border:3px solid #7a4e2d;border-radius:10px;box-sizing:border-box;background:#fffaf3;overflow:hidden;touch-action:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+#mimiCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#mimi .mScore{position:absolute;top:85%;left:50%;transform:translateX(-50%);width:88%;box-sizing:border-box;margin:0;background:rgba(255,250,240,.92);padding:5px 10px;border:2px solid #7a4e2d;border-radius:999px;font-size:clamp(10px,3vw,13px);color:#4a3320;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mimi .mOv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,250,240,.9);padding:8px;box-sizing:border-box}
+#mimi .mOvT{margin:0;font-size:clamp(12px,3.4vw,15px);font-weight:700;color:#4a3320}
+#mimi .mOvS{margin:0;font-size:clamp(10px,2.8vw,12px);color:#6b4a2b;line-height:1.35}
+#mimi .mOvBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#mimi .mOvBtns .btn{padding:6px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -391,6 +401,7 @@ body{min-height:100%;background:transparent}
   <button data-lvl="0.5">Nivel 0</button>
   <button data-lvl="1">Nivel 1.1</button>
   <button data-lvl="1.5">Nivel 1.2</button>
+  <button data-lvl="1.75">Nivel 1.3</button>
   <button data-lvl="2">Nivel 2</button>
   <button data-lvl="3">Nivel 3</button>
   <button data-lvl="4">Nivel 4</button>
@@ -435,9 +446,21 @@ body{min-height:100%;background:transparent}
 </section>
 <section id="puzzle" class="plain">
   <div id="pzBoard"></div>
-  <button class="btn" id="pzNext" style="display:none">Nivel 2</button>
+  <button class="btn" id="pzNext" style="display:none">Nivel 1.3</button>
   <button class="btn" id="pzHint" disabled><span id="pzLock"></span>Hint: Only for the weak</button>
 </section>
+<section id="mimi" class="plain">
+  <div class="mStage">
+    <canvas id="mimiCanvas"></canvas>
+    <div id="mimiOv" class="mOv">
+      <p id="mimiOvTitle" class="mOvT"></p>
+      <p id="mimiOvSub" class="mOvS"></p>
+      <div id="mimiOvBtns" class="mOvBtns"></div>
+    </div>
+  </div>
+  <div id="mimiScore" class="mScore"></div>
+</section>
+
 <section id="intro" class="plain">
   <div id="introFrame">
     <button class="btn" id="introGo" aria-label="Începe aventura">Începe aventura</button>
@@ -458,7 +481,7 @@ body{min-height:100%;background:transparent}
       <button id="mShuffle" class="shuffleBtn" aria-label="Redare aleatorie"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button>
     </div>
     <div id="mList"></div>
-    <div class="mBtns"><button class="btn" id="readBtn">Read me</button><button class="btn" id="hideUi" style="width:84px;font-size:12.5px;white-space:nowrap">Hide</button><button class="btn" id="mGo">Începe jocul</button></div>
+    <div class="mBtns"><button class="btn" id="readBtn">Updates</button><button class="btn" id="hideUi" style="width:84px;font-size:12.5px;white-space:nowrap">Hide</button><button class="btn" id="mGo">Începe jocul</button></div>
     <div class="rModal" id="rmGate" style="display:none"><div class="rBox" style="height:auto;max-height:none;text-align:center"><p style="margin:0 0 10px;font:600 15px Georgia,'Times New Roman',serif;color:#4a3320">La ce joc a fost SpringMoss bun mult timp?</p><input id="rmAns" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrie răspunsul" style="width:90%;font:16px Georgia,serif;padding:7px 12px;border:1.5px solid #b89a6a;border-radius:999px;background:#fffaf3;color:#4a3320;outline:none;box-sizing:border-box"><div><button class="btn" id="rmGo" style="margin-top:12px;padding:8px 18px;font-size:14px">Verifică</button></div><p id="rmMsg" style="min-height:18px;margin:8px 0 0;font:14px Georgia,serif;color:#c0392b"></p></div></div>
   <div class="rModal" id="readModal" style="display:none"><div class="rBox"><div class="rText" id="readText"></div><button class="btn" id="copyPl">Copy playlist</button></div></div>
   </div>
@@ -1515,7 +1538,7 @@ const PREVIEW_UNLOCK_ALL = false;   // taburile se deschid succesiv   // taburil
 const ALL_UNLOCKED = 7;
 let unlocked = PREVIEW_UNLOCK_ALL ? ALL_UNLOCKED : -1;
 let reachedNivel0 = false;   // după ce ajungi la Nivelul 0, Intro și Playlist rămân mereu deschise
-const LEVEL_OF = {intro: -1, music: 0, quiz: 0.5, play: 1, win: 1, puzzle: 1.5, m2: 2, n3: 3, n5: 4, n4: 5, theend: 6, bonus: 7, surprise: 8};
+const LEVEL_OF = {mimi: 1.75, intro: -1, music: 0, quiz: 0.5, play: 1, win: 1, puzzle: 1.5, m2: 2, n3: 3, n5: 4, n4: 5, theend: 6, bonus: 7, surprise: 8};
 
 function updateNav(activeId) {
   const lvl = LEVEL_OF[activeId];
@@ -1605,7 +1628,7 @@ function fullReset() {
   loadPreviewContent();
 }
 
-const SCREEN_OF = { 0.5: 'quiz', 1: 'play', 1.5: 'puzzle', 2: 'm2', 3: 'n3', 4: 'n5', 5: 'n4', 8: 'surprise' };
+const SCREEN_OF = { 0.5: 'quiz', 1: 'play', 1.5: 'puzzle', 1.75: 'mimi', 2: 'm2', 3: 'n3', 4: 'n5', 5: 'n4', 8: 'surprise' };
 let surpriseUnlocked = false;   // tab-ul nou apare în bară doar după ce apeși laba din The End
 
 /* ===== NIVEL 0: cele 2 întrebări ===== */
@@ -1822,8 +1845,8 @@ for (let id = 0; id < 9; id++) {
 }
 pzReset();
 pzNextEl.onclick = () => {
-  unlocked = Math.max(unlocked, 2);
-  showScreen('m2');
+  unlocked = Math.max(unlocked, 1.75);
+  showScreen('mimi');
 };
 function showPuzzlePage() {
   document.querySelectorAll('.screen, .plain').forEach(s => s.classList.toggle('active', s.id === 'puzzle'));
@@ -1973,6 +1996,7 @@ function resetTab(n) {
   if (n === 1.5) { pzReset(); }
   if (n === 2 || n === 3 || n === 4 || n === 5) { resetCurrentLevel(n); }
   if (n === 7) { bIdx = 0; renderBonus(); }
+  if (n === 1.75 && typeof mimiReset === 'function') mimiReset();
 }
 document.querySelectorAll('#levelNav button').forEach(b => {
   b.onclick = () => {
@@ -2055,6 +2079,7 @@ toNo.addEventListener('pointerdown', e => {
 toNo.addEventListener('click', runAway);
 
 function showScreen(id) {
+  if (typeof mimiLeave === 'function') mimiLeave(id);
   document.querySelectorAll('.screen, .plain').forEach(s => s.classList.toggle('active', s.id === id));
   if (LEVEL_OF[id] !== undefined && LEVEL_OF[id] > 0) currentLevel = LEVEL_OF[id];   // intro și playlist nu schimbă nivelul atins
   ansEl.blur();
@@ -2244,7 +2269,7 @@ document.addEventListener('keydown', e => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !audio.paused) keepAwake(true); });
 })();
 
-const README_CT = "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";
+const README_CT = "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";
 async function unlockReadme() {
   try {
     const k = await crypto.subtle.importKey('raw', new TextEncoder().encode('smite'), 'PBKDF2', false, ['deriveKey']);
@@ -2303,6 +2328,271 @@ document.getElementById('hideUi').onclick = () => {
     f.style.animationDelay = (-Math.random() * 18) + 's';
     layer.appendChild(f);
   }
+})();
+
+/* ===== NIVEL 1.3: Mimi’s Adventure (joc pe canvas) ===== */
+(function () {
+  const MW = 400, MH = 200, MG = 170, MIMI_X = 62, LIVES = 3;
+  const NEXT_DIST = 7000;                         // traseul limitat (Next level)
+  const cv = document.getElementById('mimiCanvas');
+  const cx = cv.getContext('2d');
+  const ovEl = document.getElementById('mimiOv');
+  const ovT = document.getElementById('mimiOvTitle');
+  const ovS = document.getElementById('mimiOvSub');
+  const ovBtns = document.getElementById('mimiOvBtns');
+  const scoreEl = document.getElementById('mimiScore');
+  let state = 'ready', mode = 'next', R = null, last = 0, scale = 1, ox = 0, oy = 0, dpr = 1, frameNo = 0;
+  const HI_KEY = 'mimiHighest';
+  let hiScore = 0;                                // highest score: se păstrează mereu, în ambele moduri
+  try { hiScore = parseInt(localStorage.getItem(HI_KEY) || '0', 10) || 0; } catch (e) {}
+
+  // Mimi: fotografia decupată (sprite cu transparență)
+  const mimiImg = new Image();
+  mimiImg.src = 'assets/f367438eeee4b4799d07180aa7c99c79.png';
+
+  function newRun() {
+    return { y: MG, vy: 0, air: false, jumps: 2, sq: 0, f: 0, dist: 0, sp: 3.2, nextSpawn: 120,
+             obs: [], items: [], score: 0, fish: 0, hearts: 0, paws: 0, pawSpawned: 0, lives: LIVES, inv: 0 };
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+    scale = Math.min(r.width / MW, r.height / MH);
+    ox = (r.width - MW * scale) / 2;
+    oy = (r.height - MH * scale) / 2;
+  }
+  // butoanele din fereastra de pornire, de final sau de meniu
+  function showOv(title, sub, buttons) {
+    ovT.textContent = title; ovS.innerHTML = sub;
+    ovBtns.innerHTML = '';
+    buttons.forEach(b => {
+      const el = document.createElement('button');
+      el.className = 'btn'; el.textContent = b.label;
+      el.onclick = b.fn;
+      ovBtns.appendChild(el);
+    });
+    ovEl.style.display = 'flex';
+  }
+  function hideOv() { ovEl.style.display = 'none'; }
+  function updScore() {
+    const lives = '🐾'.repeat(Math.max(0, R.lives));
+    scoreEl.textContent = lives + '  ·  Scor: ' + R.score + '  ·  🐟 ' + R.fish + '  ·  ❤ ' + R.hearts + (mode === 'endless' ? '  ·  👣 ' + R.paws + '/8' : '') + '  ·  Highest: ' + hiScore;
+  }
+  function start(m) {
+    if (m) mode = m;
+    R = newRun(); state = 'playing'; hideOv(); updScore();
+  }
+  function menu() {
+    state = 'ready'; R = newRun(); updScore();
+    showOv('Ready for an adventure with Mimi?', 'Alege modul de joc.', [
+      { label: 'Next level', fn: () => start('next') },
+      { label: 'Endless', fn: () => start('endless') }
+    ]);
+  }
+  // salt: până la 2 sărituri, inclusiv în aer
+  function jumpAct() {
+    if (state !== 'playing') return;
+    if (R.jumps > 0) {
+      R.vy = R.jumps === 2 ? -9.4 : -8.8;
+      R.air = true;
+      R.jumps--;
+    }
+  }
+  function spawn() {
+    if (mode === 'endless' && R.pawSpawned < 8 && Math.random() < 0.05) {   // labuță rară
+      R.items.push({ type: 'paw', x: MW + 20, y: MG - 64 });
+      R.pawSpawned++;
+      R.nextSpawn = 110 + Math.random() * 120;
+      return;
+    }
+    const r = Math.random();
+    if (r < 0.2) {                       // un șir de pești
+      for (let k = 0; k < 3; k++) R.items.push({ type: 'fish', x: MW + 20 + k * 16, y: MG - 58 - Math.sin(k / 2 * Math.PI) * 8 });
+      R.nextSpawn = 110 + Math.random() * 90;
+    } else if (r < 0.32) {               // o inimioară: adaugă o viață
+      R.items.push({ type: 'heart', x: MW + 20, y: MG - 70 });
+      R.nextSpawn = 130 + Math.random() * 90;
+    } else {                             // un obstacol
+      const k = Math.random();
+      if (k < 0.45) R.obs.push({ type: 'yarn', x: MW + 20, w: 16, h: 16 });
+      else if (k < 0.8) R.obs.push({ type: 'box', x: MW + 20, w: 20, h: 18 });
+      else R.obs.push({ type: 'tall', x: MW + 20, w: 20, h: 32 });
+      R.nextSpawn = Math.max(70, 110 + Math.random() * 140 - Math.min(50, R.dist / 250));
+    }
+  }
+  function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+  function recordScore() {
+    hiScore = Math.max(hiScore, R.score);
+    try { localStorage.setItem(HI_KEY, String(hiScore)); } catch (e) {}
+  }
+  function lose() {
+    state = 'over';
+    const isNew = R.score > 0 && R.score >= hiScore;
+    recordScore();
+    let sub = 'Scor: ' + R.score + ' · 🐟 ' + R.fish + ' · ❤ ' + R.hearts + (mode === 'endless' ? ' · 👣 ' + R.paws + '/8' : '') + '<br>Highest: ' + hiScore;
+    if (isNew && R.score >= 50) sub += '<br>🎉 Scor nou! Bravo!';
+    showOv('Oops! Mimi needs another try!', sub, [
+      { label: 'Play Again', fn: () => start() },
+      { label: 'Alege modul', fn: () => menu() }
+    ]);
+  }
+  function win() {                       // doar în Next level
+    state = 'won';
+    recordScore();
+    unlocked = Math.max(unlocked, 2);
+    updateNav('mimi');
+    showOv('Bravo! Mimi a ajuns acasă.', 'Scor: ' + R.score + ' · 🐟 ' + R.fish + ' · ❤ ' + R.hearts + '<br>Highest: ' + hiScore, [
+      { label: 'Nivel 2', fn: () => showScreen('m2') },
+      { label: 'Endless', fn: () => start('endless') }
+    ]);
+  }
+  function step() {
+    R.f++; frameNo++;
+    R.sp = 3.2 + Math.min(3.4, R.dist / 1100);
+    R.dist += R.sp;
+    if (R.air) {
+      R.vy += 0.5; R.y += R.vy;
+      if (R.y >= MG) { R.y = MG; R.vy = 0; R.air = false; R.jumps = 2; R.sq = 1; }
+    }
+    if (R.sq > 0) R.sq = Math.max(0, R.sq - 0.08);
+    if (R.inv > 0) R.inv--;
+    R.nextSpawn -= R.sp;
+    if (R.nextSpawn <= 0) spawn();
+    R.obs.forEach(o => o.x -= R.sp);
+    R.items.forEach(it => it.x -= R.sp);
+    R.obs = R.obs.filter(o => o.x > -40);
+    R.items = R.items.filter(it => it.x > -30);
+    const mb = { x: MIMI_X + 6, y: R.y - 46, w: 20, h: 46 };
+    if (R.inv === 0) {
+      for (const o of R.obs) {
+        const ob = o.type === 'yarn' ? { x: o.x + 2, y: MG - o.h + 2, w: 12, h: 12 } : { x: o.x, y: MG - o.h, w: o.w, h: o.h };
+        if (overlap(mb, ob)) {
+          R.obs = R.obs.filter(x => x !== o);   // obstacolul lovit dispare
+          R.lives--;
+          R.inv = 70;                           // scurtă pauză de protecție
+          updScore();
+          if (R.lives <= 0) { lose(); return; }
+          break;
+        }
+      }
+    }
+    for (const it of R.items) {
+      if (it.taken) continue;
+      if (overlap(mb, { x: it.x - 8, y: it.y - 8, w: 16, h: 16 })) {
+        it.taken = true;
+        if (it.type === 'fish') { R.fish++; R.score += 10; }
+        else if (it.type === 'paw') { R.paws++; R.score += 30; if (R.paws === 8) R.score += 100; }
+        else { R.hearts++; R.score += 20; if (R.lives < 5) R.lives++; }   // inima adaugă o viață, până la 5
+      }
+    }
+    R.items = R.items.filter(it => !it.taken);
+    if (R.score > hiScore) recordScore();
+    if (mode === 'next' && R.dist >= NEXT_DIST) { win(); return; }
+    if (frameNo % 6 === 0) updScore();
+  }
+
+  function paw(x, y, s) {
+    cx.fillStyle = 'rgba(190,150,100,.22)';
+    cx.beginPath(); cx.ellipse(x, y, 3.4 * s, 2.8 * s, 0, 0, Math.PI * 2); cx.fill();
+    [[-3.6, -3.6], [-1.2, -5.4], [1.2, -5.4], [3.6, -3.6]].forEach(p => {
+      cx.beginPath(); cx.ellipse(x + p[0] * s, y + p[1] * s, 1.2 * s, 1.5 * s, 0, 0, Math.PI * 2); cx.fill();
+    });
+  }
+  function drawFish(x, y) {
+    cx.fillStyle = '#f3d28a'; cx.strokeStyle = '#c9a36a'; cx.lineWidth = 1;
+    cx.beginPath(); cx.ellipse(x, y, 8, 4.5, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(x - 7, y); cx.lineTo(x - 12, y - 4); cx.lineTo(x - 12, y + 4); cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = '#5b4226'; cx.beginPath(); cx.arc(x + 4, y - 1, 1, 0, Math.PI * 2); cx.fill();
+  }
+  function drawPawItem(x, y) {
+    cx.fillStyle = '#b08a5c'; cx.strokeStyle = '#7a5a34'; cx.lineWidth = 0.8;
+    cx.beginPath(); cx.ellipse(x, y + 3, 7.5, 6, 0, 0, Math.PI * 2); cx.fill(); cx.stroke();
+    [[-6.8, -4], [-2.4, -8], [2.4, -8], [6.8, -4]].forEach(p => { cx.beginPath(); cx.ellipse(x + p[0], y + p[1], 2.5, 3.2, 0, 0, Math.PI * 2); cx.fill(); cx.stroke(); });
+  }
+  function drawHeart(x, y) {
+    cx.fillStyle = '#f2a7b8'; cx.strokeStyle = '#d9788f'; cx.lineWidth = 1;
+    cx.beginPath();
+    cx.moveTo(x, y + 6);
+    cx.bezierCurveTo(x - 12, y - 1, x - 6, y - 10, x, y - 4);
+    cx.bezierCurveTo(x + 6, y - 10, x + 12, y - 1, x, y + 6);
+    cx.fill(); cx.stroke();
+  }
+  function drawObstacle(o) {
+    if (o.type === 'yarn') {
+      cx.fillStyle = '#f2a7b8'; cx.strokeStyle = '#d9788f'; cx.lineWidth = 1;
+      cx.beginPath(); cx.arc(o.x + 8, MG - 8, 8, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      cx.strokeStyle = 'rgba(255,255,255,.8)';
+      cx.beginPath(); cx.arc(o.x + 8, MG - 8, 4, 0.3, 4); cx.stroke();
+    } else {
+      cx.fillStyle = '#e9d6b4'; cx.strokeStyle = '#a8825a'; cx.lineWidth = 1;
+      cx.fillRect(o.x, MG - o.h, o.w, o.h); cx.strokeRect(o.x + .5, MG - o.h + .5, o.w - 1, o.h - 1);
+      cx.beginPath(); cx.moveTo(o.x, MG - o.h / 2); cx.lineTo(o.x + o.w, MG - o.h / 2); cx.stroke();
+    }
+  }
+  // Mimi: fotografia ei, cu mișcări simple (stat, alergare, salt, aterizare)
+  function drawCat(x, y, f, air, sq) {
+    const h = 52, w = h * (191 / 320);
+    let sx = 1, sy = 1, bob = 0, tilt = 0;
+    if (air) { sx = 0.92; sy = 1.1; }
+    else if (state === 'playing') { bob = Math.abs(Math.sin(f * 0.35)) * 2; tilt = Math.sin(f * 0.35) * 0.05; }
+    else { bob = Math.sin(f * 0.08) * 0.8; }
+    if (sq > 0) { sy = 1 - sq * 0.14; sx = 1 + sq * 0.08; }
+    cx.save();
+    if (R.inv > 0 && Math.floor(R.inv / 5) % 2 === 0) cx.globalAlpha = 0.35;   // pâlpâie după lovitură
+    cx.translate(x + 14, y - bob);
+    cx.rotate(tilt);
+    cx.scale(sx, sy);
+    if (mimiImg.complete && mimiImg.naturalWidth) cx.drawImage(mimiImg, -w / 2, -h, w, h);
+    cx.restore();
+  }
+  function draw() {
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.clearRect(0, 0, cv.width, cv.height);
+    cx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
+    cx.fillStyle = 'rgba(214,190,150,.5)'; cx.fillRect(0, MG, MW, MH - MG);
+    cx.strokeStyle = '#c9a36a'; cx.lineWidth = 1.2;
+    cx.beginPath(); cx.moveTo(0, MG); cx.lineTo(MW, MG); cx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const px = ((i * 97 - R.dist * 0.35) % (MW + 60) + MW + 60) % (MW + 60) - 30;
+      paw(px, 40 + (i % 2) * 22, 1.1);
+    }
+    R.items.forEach(it => { if (it.type === 'fish') drawFish(it.x, it.y); else if (it.type === 'paw') drawPawItem(it.x, it.y); else drawHeart(it.x, it.y); });
+    R.obs.forEach(drawObstacle);
+    drawCat(MIMI_X, R.y, R.f, R.air, R.sq);
+    if (mode === 'next') {               // progresul apare doar în traseul limitat
+      cx.fillStyle = 'rgba(160,125,85,.25)'; cx.fillRect(10, 8, MW - 20, 4);
+      cx.fillStyle = '#c9a36a'; cx.fillRect(10, 8, (MW - 20) * Math.min(1, R.dist / NEXT_DIST), 4);
+    }
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (!last) last = now;
+    const dt = Math.min(2, (now - last) / 16.67);
+    last = now;
+    const sec = document.getElementById('mimi');
+    if (!sec || !sec.classList.contains('active')) return;
+    resize();
+    if (state === 'playing') { const n = Math.max(1, Math.round(dt)); for (let i = 0; i < n && state === 'playing'; i++) step(); }
+    draw();
+  }
+
+  // comenzi: tastatură și atingere pe ecran (salt; de două ori pentru dublu salt)
+  document.addEventListener('keydown', e => {
+    const sec = document.getElementById('mimi');
+    if (!sec || !sec.classList.contains('active')) return;
+    if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jumpAct(); }
+  });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); jumpAct(); });
+
+  // highest score-ul NU se resetează la resetarea tab-ului
+  window.mimiReset = function () { menu(); };
+  window.mimiLeave = function (id) { if (id !== 'mimi' && state === 'playing') menu(); };
+
+  R = newRun();
+  menu();
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
